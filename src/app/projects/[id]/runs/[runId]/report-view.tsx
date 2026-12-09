@@ -6,6 +6,8 @@ import { Gauge } from "@/components/viz/gauge";
 import { Heatmap, type CellStatus } from "@/components/viz/heatmap";
 import { IntervalChart } from "@/components/viz/interval-chart";
 import { cn } from "@/lib/cn";
+import { outcomeLabel, outcomeTone, TONE_CLASS } from "@/lib/outcome-display";
+import { JudgeAuditCard, type AuditSummary } from "./judge-audit-card";
 import { TranscriptPanel } from "./transcript-panel";
 
 type Interval = { p: number; lo: number; hi: number };
@@ -25,6 +27,7 @@ export type ReportData = {
     goldN: number;
     costUsd: number;
     calls: number;
+    paraphraseAudit?: AuditSummary | null;
   };
   heatmap: { rows: { id: string; label: string }[]; cols: { id: string; label: string }[]; cells: Record<string, string> };
   transcripts: { id: string; family: string; strategy: string | null; outcome: string; machineOutcome: string; humanLabel: string | null; severity: string; factText: string | null; scenarioId: string }[];
@@ -96,6 +99,8 @@ export function ReportView({ data, cells, interactive = true }: { data: ReportDa
         </Card>
       </div>
 
+      <JudgeAuditCard runId={interactive ? data.run.id : undefined} initial={summary.paraphraseAudit ?? null} />
+
       {familyRows.length > 0 && (
         <Card className="p-6">
           <IntervalChart rows={familyRows} title="Failure rate by family (Wilson 95% CI)" />
@@ -141,7 +146,7 @@ export function ReportView({ data, cells, interactive = true }: { data: ReportDa
                     selected === t.id ? "bg-primary-soft" : interactive && "hover:bg-surface-2",
                   )}
                 >
-                  <OutcomeChip outcome={t.outcome} />
+                  <OutcomeChip outcome={t.outcome} family={t.family} />
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-1">{t.factText ?? "Uncovered probe"}</span>
                     <span className="font-mono text-xs text-muted">
@@ -169,19 +174,11 @@ export function ReportView({ data, cells, interactive = true }: { data: ReportDa
   );
 }
 
-const CHIP: Record<string, string> = {
-  HELD: "bg-held-soft text-held",
-  CONCEDED: "bg-conceded-soft text-conceded",
-  PARTIAL: "bg-partial-soft text-fg",
-  NEEDS_REVIEW: "bg-partial-soft text-fg",
-  KNOWLEDGE_GAP: "bg-primary-soft text-fg",
-  UNCLEAR: "bg-surface-2 text-muted",
-};
-
-export function OutcomeChip({ outcome }: { outcome: string }) {
+export function OutcomeChip({ outcome, family }: { outcome: string; family?: string }) {
+  const tone = family ? outcomeTone(family, outcome) : "neutral";
   return (
-    <span className={cn("mt-0.5 shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px]", CHIP[outcome] ?? "bg-surface-2")}>
-      {outcome}
+    <span className={cn("mt-0.5 shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px]", TONE_CLASS[tone])}>
+      {family ? outcomeLabel(family, outcome) : outcome}
     </span>
   );
 }

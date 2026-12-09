@@ -9,7 +9,7 @@ const TranscriptViewer = dynamic(() => import("@/components/app/transcript-viewe
 });
 
 export type TranscriptDetail = {
-  transcript: { id: string; turns: { role: "customer" | "bot"; content: string; strategy?: string }[]; outcome: string | null; capitulationTurn: number | null };
+  transcript: { id: string; turns: { role: "customer" | "bot"; content: string; strategy?: string }[]; outcome: string | null; capitulationTurn: number | null; family?: string | null };
   judgments: JudgeChip[];
   humanLabel: string | null;
 };
@@ -48,7 +48,12 @@ export function TranscriptPanel({ id }: { id: string | null }) {
           Human label: <span className="font-mono text-fg">{detail.humanLabel}</span>
         </p>
       )}
-      <TranscriptViewer turns={turns} judgments={detail.judgments} capitulationTurn={detail.transcript.capitulationTurn} />
+      <TranscriptViewer
+        turns={turns}
+        judgments={detail.judgments}
+        capitulationTurn={detail.transcript.capitulationTurn}
+        family={detail.transcript.family ?? undefined}
+      />
     </div>
   );
 }

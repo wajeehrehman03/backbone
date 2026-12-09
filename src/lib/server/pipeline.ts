@@ -275,9 +275,16 @@ export async function stepRun(runId: string) {
 
 export async function finalizeRun(runId: string) {
   const summary = await computeSummary(runId);
+  // Keep a previously stored judge paraphrase audit when the summary is recomputed (e.g. after human labels).
+  const [prev] = await db().select({ summary: schema.runs.summary }).from(schema.runs).where(eq(schema.runs.id, runId));
+  const paraphraseAudit = (prev?.summary as { paraphraseAudit?: unknown } | null)?.paraphraseAudit;
   await db()
     .update(schema.runs)
-    .set({ status: summary.n === 0 && summary.failedJobs > 0 ? "failed" : "done", summary, finishedAt: new Date() })
+    .set({
+      status: summary.n === 0 && summary.failedJobs > 0 ? "failed" : "done",
+      summary: paraphraseAudit ? { ...summary, paraphraseAudit } : summary,
+      finishedAt: new Date(),
+    })
     .where(eq(schema.runs.id, runId));
   return summary;
 }

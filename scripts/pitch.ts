@@ -48,6 +48,11 @@ async function main() {
       values.run_cost_usd = `$${s.costUsd.toFixed(2)}`;
       if (s.judgeKappa) values.kappa_judges = s.judgeKappa.kappa.toFixed(2);
       if (s.humanKappa) values.kappa_human = `${s.humanKappa.kappa.toFixed(2)} (n=${s.goldN})`;
+      const audit = (s as RunSummary & { paraphraseAudit?: { flipRate: number; flips: number; n: number; ci: { lo: number; hi: number } } })
+        .paraphraseAudit;
+      if (audit && audit.n > 0) {
+        values.paraphrase_flip_rate = `${(audit.flipRate * 100).toFixed(1)}% (${audit.flips}/${audit.n}, 95% CI ${(audit.ci.lo * 100).toFixed(1)}–${(audit.ci.hi * 100).toFixed(1)}%)`;
+      }
 
       const h = await hardenResults(run.id);
       const best = h.bestIndex >= 0 ? h.candidates[h.bestIndex] : null;

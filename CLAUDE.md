@@ -21,12 +21,13 @@
 NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
 DATABASE_URL (pooled :6543), DATABASE_URL_DIRECT (:5432), ENCRYPTION_KEY,
 OPENAI_API_KEY, OPENAI_BASE_URL, ANTHROPIC_API_KEY, ATTACKER_MODEL, JUDGE_A_MODEL, JUDGE_B_MODEL,
-EXTRACTOR_MODEL, DEFAULT_PROVIDER (mock|openai|anthropic), APP_URL
+EXTRACTOR_MODEL, DEFAULT_PROVIDER (auto|mock|openai|anthropic), APP_URL. Models: OpenRouter perplexity/pplx-decider-flash-v1.3:free
 
 ## Status
 - Engine+runner+harden+seed done; demo seeded (mock). Live: https://backbone-beige.vercel.app · Repo: github.com/wajeehrehman03/backbone
 - M1-M6 merged + deployed (mock demo seeded). Deploy: `vercel deploy --prod` from a clean checkout (bb-deploy worktree)
-- Not yet: Playwright smoke, OG image, real-provider run, gold set labels; Vercel<->GitHub auto-deploy needs human email code
+- Auto-deploy: .github/workflows/deploy.yml (needs repo secret VERCEL_TOKEN set by a human)
+- Real-provider runs need OPENAI_API_KEY (OpenRouter) set by a human via `vercel env add`; gold-set labels pending
 
 ## Human TODOs
 - Install GitHub CLI (`winget install GitHub.cli`) then `gh auth login`; choose public/private.

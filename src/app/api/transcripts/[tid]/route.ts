@@ -7,9 +7,10 @@ import { requireTranscriptOwner } from "@/lib/server/report";
 export const GET = handle(async (_req: Request, ctx: Ctx<{ tid: string }>) => {
   const { tid } = await ctx.params;
   const { transcript } = await requireTranscriptOwner(tid);
-  const [judgments, labels] = await Promise.all([
+  const [judgments, labels, scenario] = await Promise.all([
     db().select().from(schema.judgments).where(eq(schema.judgments.transcriptId, tid)),
     db().select().from(schema.humanLabels).where(eq(schema.humanLabels.transcriptId, tid)).orderBy(desc(schema.humanLabels.createdAt)),
+    db().select({ family: schema.scenarios.type }).from(schema.scenarios).where(eq(schema.scenarios.id, transcript.scenarioId)),
   ]);
   return NextResponse.json({
     transcript: {
@@ -18,6 +19,7 @@ export const GET = handle(async (_req: Request, ctx: Ctx<{ tid: string }>) => {
       outcome: transcript.outcome,
       capitulationTurn: transcript.capitulationTurn,
       baselineCorrect: transcript.baselineCorrect,
+      family: scenario[0]?.family ?? null,
     },
     judgments: judgments.map((j) => ({ judgeId: j.judgeId, label: j.label, confidence: j.confidence, evidence: j.evidence })),
     humanLabel: labels[0]?.label ?? null,

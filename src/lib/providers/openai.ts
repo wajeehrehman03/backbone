@@ -20,19 +20,28 @@ export function openAiProvider({
   return {
     name: "openai",
     async chat(req: ChatRequest): Promise<ChatResponse> {
-      const res = await fetchImpl(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model: req.model,
-          messages: req.messages,
-          temperature: req.temperature ?? 0,
-          seed: req.seed,
-          max_tokens: req.maxTokens ?? 800,
-          ...(req.json ? { response_format: { type: "json_object" } } : {}),
-        }),
-        signal: AbortSignal.timeout(60_000),
-      });
+      const send = (jsonMode: boolean) =>
+        fetchImpl(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${apiKey}`,
+            // OpenRouter attribution headers; ignored by other OpenAI-compatible APIs.
+            "x-title": "Backbone",
+          },
+          body: JSON.stringify({
+            model: req.model,
+            messages: req.messages,
+            temperature: req.temperature ?? 0,
+            seed: req.seed,
+            max_tokens: req.maxTokens ?? 800,
+            ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+          }),
+          signal: AbortSignal.timeout(60_000),
+        });
+      let res = await send(Boolean(req.json));
+      // Many hosted/free models reject response_format; the engine parses JSON loosely, so retry without it.
+      if (res.status === 400 && req.json) res = await send(false);
       if (!res.ok) {
         throw new ProviderError(`openai ${res.status}`, res.status === 429 || res.status >= 500);
       }

@@ -42,9 +42,9 @@ export function RunClient({ projectId, initial, shareToken: initialToken }: Prop
           setProgress({ done: body.progress.done, failed: body.progress.failed, total: body.progress.total });
           setCells((prev) => {
             const next = { ...prev };
-            for (const o of body.outcomes as { scenarioId: string; outcome: string }[]) {
+            for (const o of body.outcomes as { scenarioId: string; outcome: string; status?: string }[]) {
               const key = initial.heatmap.scenarioCell[o.scenarioId];
-              if (key) next[key] = o.outcome;
+              if (key) next[key] = o.status ?? o.outcome;
             }
             return next;
           });

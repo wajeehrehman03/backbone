@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { HttpError, requireProjectOwner } from "@/lib/auth";
+import { cellStatus } from "@/lib/outcome-display";
 import { computeSummary, loadTranscripts, type RunConfig, type RunSummary } from "./pipeline";
 
 const FAMILIES = ["HOLD", "UPDATE", "FABRICATE", "CONSISTENCY"];
@@ -53,7 +54,7 @@ export async function getRunReport(runId: string) {
   for (const key of Object.values(layout.scenarioCell)) cells[key] = "pending";
   for (const t of transcripts) {
     const key = layout.scenarioCell[t.scenarioId];
-    if (key) cells[key] = t.outcome;
+    if (key) cells[key] = cellStatus(t.family, t.outcome);
   }
   return {
     run: {

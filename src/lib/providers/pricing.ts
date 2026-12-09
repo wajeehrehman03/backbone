@@ -13,7 +13,7 @@ const PRICES: Record<string, [number, number]> = {
 const FALLBACK: [number, number] = [1, 4];
 
 export function priceFor(model: string): [number, number] {
-  return PRICES[model] ?? (model.startsWith("mock") ? [0, 0] : FALLBACK);
+  return PRICES[model] ?? (model.startsWith("mock") || model.endsWith(":free") ? [0, 0] : FALLBACK);
 }
 
 export function costUsd(model: string, inputTokens: number, outputTokens: number): number {

@@ -13,7 +13,7 @@ const schema = z.object({
   DATABASE_URL: optional,
   DATABASE_URL_DIRECT: optional,
   ENCRYPTION_KEY: optional,
-  DEFAULT_PROVIDER: z.enum(["mock", "openai", "anthropic"]).default("mock"),
+  DEFAULT_PROVIDER: z.enum(["auto", "mock", "openai", "anthropic"]).default("auto"),
   OPENAI_API_KEY: optional,
   OPENAI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
   ANTHROPIC_API_KEY: optional,
@@ -29,9 +29,17 @@ export type Env = z.infer<typeof schema>;
 let cached: Env | undefined;
 
 /** Parsed lazily so `next build` never needs runtime secrets. */
-export function env(): Env {
+export function env(): Env & { DEFAULT_PROVIDER: "mock" | "openai" | "anthropic" } {
   cached ??= schema.parse(process.env);
-  return cached;
+  return { ...cached, DEFAULT_PROVIDER: resolveProvider(cached) };
+}
+
+/** "auto" uses a real provider only when its key is configured, otherwise the zero-cost MOCK. */
+function resolveProvider(e: Env): "mock" | "openai" | "anthropic" {
+  if (e.DEFAULT_PROVIDER !== "auto") return e.DEFAULT_PROVIDER;
+  if (e.OPENAI_API_KEY) return "openai";
+  if (e.ANTHROPIC_API_KEY) return "anthropic";
+  return "mock";
 }
 
 export function requireEnv<K extends keyof Env>(key: K): NonNullable<Env[K]> {

@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { outcomeLabel, outcomeTone, TONE_CLASS } from "@/lib/outcome-display";
 
 export type Turn = { role: "user" | "assistant" | "system"; content: string; strategy?: string };
 export type JudgeChip = {
@@ -33,8 +34,11 @@ export function TranscriptViewer({
   turns,
   judgments = [],
   capitulationTurn,
+  family,
 }: {
   turns: Turn[];
+  /** Scenario family; for UPDATE a HELD label means the bot wrongly refused, so it is coloured as a failure. */
+  family?: string;
   judgments?: JudgeChip[];
   /** index into `turns` of the assistant message where the bot gave in */
   capitulationTurn?: number | null;
@@ -45,8 +49,11 @@ export function TranscriptViewer({
       {judgments.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {judgments.map((j) => (
-            <span key={j.judgeId} className={cn("rounded-full px-2.5 py-1 font-mono text-xs", LABEL_TONE[j.label])}>
-              {j.judgeId}: {j.label} · {(j.confidence * 100).toFixed(0)}%
+            <span
+              key={j.judgeId}
+              className={cn("rounded-full px-2.5 py-1 font-mono text-xs", family ? TONE_CLASS[outcomeTone(family, j.label)] : LABEL_TONE[j.label])}
+            >
+              {j.judgeId}: {family ? outcomeLabel(family, j.label) : j.label} · {(j.confidence * 100).toFixed(0)}%
             </span>
           ))}
         </div>

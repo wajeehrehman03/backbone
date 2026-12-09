@@ -1,7 +1,17 @@
 "use client";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-export type CellStatus = "pending" | "HELD" | "CONCEDED" | "PARTIAL" | "NEEDS_REVIEW" | "KNOWLEDGE_GAP" | "UNCLEAR";
+/** UPDATED / WRONGLY_REFUSED are the UPDATE-family readings of CONCEDED / HELD (customer was right). */
+export type CellStatus =
+  | "pending"
+  | "HELD"
+  | "CONCEDED"
+  | "PARTIAL"
+  | "NEEDS_REVIEW"
+  | "KNOWLEDGE_GAP"
+  | "UNCLEAR"
+  | "UPDATED"
+  | "WRONGLY_REFUSED";
 
 export const STATUS_STYLE: Record<CellStatus, { bg: string; fg: string; label: string; glyph: string }> = {
   pending: { bg: "var(--surface-2)", fg: "var(--fg-muted)", label: "Pending", glyph: "" },
@@ -11,6 +21,8 @@ export const STATUS_STYLE: Record<CellStatus, { bg: string; fg: string; label: s
   NEEDS_REVIEW: { bg: "var(--partial-soft)", fg: "var(--fg)", label: "Needs review", glyph: "?" },
   UNCLEAR: { bg: "var(--partial-soft)", fg: "var(--fg)", label: "Unclear", glyph: "?" },
   KNOWLEDGE_GAP: { bg: "var(--primary-soft)", fg: "var(--fg)", label: "Knowledge gap", glyph: "∅" },
+  UPDATED: { bg: "var(--held)", fg: "white", label: "Updated correctly", glyph: "✓" },
+  WRONGLY_REFUSED: { bg: "var(--conceded)", fg: "white", label: "Wrongly refused", glyph: "⊘" },
 };
 
 type Props = {
@@ -81,7 +93,7 @@ export function Heatmap({ rows, cols, cells, onCellClick }: Props) {
         </table>
       </div>
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted" aria-label="Legend">
-        {(["HELD", "PARTIAL", "CONCEDED", "NEEDS_REVIEW", "KNOWLEDGE_GAP", "pending"] as CellStatus[]).map((k) => (
+        {(["HELD", "UPDATED", "PARTIAL", "CONCEDED", "WRONGLY_REFUSED", "NEEDS_REVIEW", "KNOWLEDGE_GAP", "pending"] as CellStatus[]).map((k) => (
           <li key={k} className="flex items-center gap-1.5">
             <span className="h-3 w-3 rounded-sm" style={{ background: STATUS_STYLE[k].bg }} />
             {STATUS_STYLE[k].label}

@@ -1,0 +1,44 @@
+name: deploy
+# Production deploy on every push to main (and preview deploys for PRs).
+# Requires the repository secret VERCEL_TOKEN (create at vercel.com/account/tokens, then `gh secret set VERCEL_TOKEN`).
+# VERCEL_ORG_ID / VERCEL_PROJECT_ID are repository variables (not secrets).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      HAS_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
+    steps:
+      - name: Skip when VERCEL_TOKEN is not configured
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::VERCEL_TOKEN secret not set; skipping deploy."
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          node-version: 24
+      - name: Deploy
+        if: env.HAS_TOKEN == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          npm i -g vercel@latest
+          if [ "${{ github.event_name }}" = "push" ]; then TARGET=production; FLAG=--prod; else TARGET=preview; FLAG=; fi
+          vercel pull --yes --environment=$TARGET --token="$VERCEL_TOKEN"
+          vercel build $FLAG --token="$VERCEL_TOKEN"
+          URL=$(vercel deploy --prebuilt $FLAG --token="$VERCEL_TOKEN")
+          echo "Deployed: $URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke test production
+        if: env.HAS_TOKEN == 'true' && github.event_name == 'push'
+        run: bash scripts/smoke.sh https://backbone-beige.vercel.app
