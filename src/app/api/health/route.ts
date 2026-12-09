@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
+import { pooledDbUrl } from "@/lib/db-url";
 import { env } from "@/lib/env";
 import { supabaseConfigured } from "@/lib/supabase/server";
 
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const started = Date.now();
   let dbStatus: "ok" | "error" | "unconfigured" = "unconfigured";
-  if (process.env.DATABASE_URL) {
+  if (pooledDbUrl()) {
     try {
       await db().execute(sql`select 1`);
       dbStatus = "ok";

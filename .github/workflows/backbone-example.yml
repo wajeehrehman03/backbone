@@ -1,0 +1,31 @@
+# Example: gate pull requests on Backbone's reliability score.
+# Copy into your bot's repo. Needs secret BACKBONE_API_KEY and repo variables BACKBONE_URL, BACKBONE_PROJECT.
+name: backbone-gate
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  backbone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run Backbone gate
+        env:
+          BACKBONE_API_KEY: ${{ secrets.BACKBONE_API_KEY }}
+          BACKBONE_URL: ${{ vars.BACKBONE_URL }}
+        run: node cli/backbone.js run --project "${{ vars.BACKBONE_PROJECT }}" --threshold 80 --max-drop 3
+      - name: Comment summary on PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f backbone-summary.md ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file backbone-summary.md
+          fi
