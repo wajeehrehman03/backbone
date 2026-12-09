@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+/* Design tokens — single source of truth. 8px grid, radius 14-16, slate neutrals, OKLCH indigo. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: oklch(0.985 0.003 255);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.97 0.005 255);
+  --fg: oklch(0.21 0.03 265);
+  --fg-muted: oklch(0.48 0.025 260);
+  --border: oklch(0.91 0.01 260);
+  --ring: oklch(0.6 0.2 275);
+
+  --primary: oklch(0.52 0.21 275);
+  --primary-fg: oklch(0.99 0 0);
+  --primary-soft: oklch(0.95 0.035 275);
+
+  --held: oklch(0.6 0.15 160);
+  --held-soft: oklch(0.95 0.045 160);
+  --conceded: oklch(0.58 0.21 25);
+  --conceded-soft: oklch(0.95 0.035 25);
+  --partial: oklch(0.72 0.16 75);
+  --partial-soft: oklch(0.96 0.05 85);
+
+  --shadow-sm: 0 1px 2px oklch(0.2 0.03 265 / 0.05);
+  --shadow-md: 0 1px 2px oklch(0.2 0.03 265 / 0.04), 0 4px 12px -2px oklch(0.2 0.03 265 / 0.08);
+  --shadow-lg: 0 2px 4px oklch(0.2 0.03 265 / 0.04), 0 16px 40px -8px oklch(0.2 0.03 265 / 0.16);
+}
+
+.dark {
+  --bg: oklch(0.16 0.015 265);
+  --surface: oklch(0.2 0.018 265);
+  --surface-2: oklch(0.24 0.02 265);
+  --fg: oklch(0.96 0.005 260);
+  --fg-muted: oklch(0.72 0.02 260);
+  --border: oklch(0.3 0.02 265);
+  --ring: oklch(0.7 0.17 275);
+
+  --primary: oklch(0.68 0.17 275);
+  --primary-fg: oklch(0.16 0.02 265);
+  --primary-soft: oklch(0.3 0.08 275);
+
+  --held: oklch(0.74 0.15 160);
+  --held-soft: oklch(0.3 0.06 160);
+  --conceded: oklch(0.7 0.18 25);
+  --conceded-soft: oklch(0.3 0.07 25);
+  --partial: oklch(0.8 0.15 80);
+  --partial-soft: oklch(0.32 0.06 80);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 1px 2px oklch(0 0 0 / 0.3), 0 4px 12px -2px oklch(0 0 0 / 0.4);
+  --shadow-lg: 0 2px 4px oklch(0 0 0 / 0.3), 0 16px 40px -8px oklch(0 0 0 / 0.5);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-held: var(--held);
+  --color-held-soft: var(--held-soft);
+  --color-conceded: var(--conceded);
+  --color-conceded-soft: var(--conceded-soft);
+  --color-partial: var(--partial);
+  --color-partial-soft: var(--partial-soft);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-card: 16px;
+  --radius-control: 14px;
+  --shadow-soft-sm: var(--shadow-sm);
+  --shadow-soft-md: var(--shadow-md);
+  --shadow-soft-lg: var(--shadow-lg);
+
+  /* Type scale */
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.02em;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  :root {
+    --bg: #fff;
+    --surface: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    font-size: 11pt;
+  }
+}
