@@ -5,7 +5,7 @@ updates silently change behaviour. Backbone tests *your* bot against *your* poli
 scores the risk with honest uncertainty, hardens the prompt with statistical proof, quantifies expected loss, and
 blocks bad releases in CI.
 
-> Live: _TBD_ · Status: early build (M1)
+> Live: https://backbone-beige.vercel.app · Status: early build (M1)
 
 ## Screenshots
 _Placeholders until the UI lands._

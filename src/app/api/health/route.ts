@@ -23,7 +23,7 @@ export async function GET() {
     auth: supabaseConfigured() ? "configured" : "unconfigured",
     encryption: process.env.ENCRYPTION_KEY ? "configured" : "unconfigured",
     provider: env().DEFAULT_PROVIDER,
-    commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
+    commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local",
     latencyMs: Date.now() - started,
   };
   return NextResponse.json(body, { status: dbStatus === "error" ? 503 : 200 });

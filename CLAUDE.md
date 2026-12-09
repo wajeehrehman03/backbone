@@ -24,7 +24,8 @@ OPENAI_API_KEY, OPENAI_BASE_URL, ANTHROPIC_API_KEY, ATTACKER_MODEL, JUDGE_A_MODE
 EXTRACTOR_MODEL, DEFAULT_PROVIDER (mock|openai|anthropic), APP_URL
 
 ## Status
-- M1 in progress: scaffold, schema, auth, /api/health. Live URL: TBD
+- M1: scaffold, schema+RLS migrations, auth, /api/health deployed. Live: https://backbone-beige.vercel.app
+- Blocked: gh CLI missing (GitHub repo); Supabase env vars not set (db/auth unconfigured)
 
 ## Human TODOs
 - Install GitHub CLI (`winget install GitHub.cli`) then `gh auth login`; choose public/private.
