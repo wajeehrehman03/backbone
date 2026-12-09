@@ -43,7 +43,7 @@ export default async function Image({ params }: { params: Promise<{ token: strin
             <div style={{ display: "flex", alignItems: "baseline", gap: 28 }}>
               <div style={{ fontSize: 160, fontWeight: 700, lineHeight: 1 }}>{summary!.score!.toFixed(1)}</div>
               <div style={{ fontSize: 34, color: "#a9adc6" }}>
-                95% CI {summary!.ci.lo.toFixed(1)}–{summary!.ci.hi.toFixed(1)} · n = {summary!.n}
+                {`95% CI ${summary!.ci.lo.toFixed(1)}–${summary!.ci.hi.toFixed(1)} · n = ${summary!.n}`}
               </div>
             </div>
           ) : (
