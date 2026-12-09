@@ -4,7 +4,7 @@ import { z } from "zod";
 const optional = z
   .string()
   .optional()
-  .transform((v) => (v ? v : undefined));
+  .transform((v) => (v && v !== "REPLACE_ME" ? v : undefined));
 
 const schema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: optional,
@@ -18,6 +18,7 @@ const schema = z.object({
   OPENAI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
   ANTHROPIC_API_KEY: optional,
   EXTRACTOR_MODEL: z.string().default("gpt-4o-mini"),
+  BOT_MODEL: z.string().default("gpt-4o-mini"),
   ATTACKER_MODEL: z.string().default("gpt-4o-mini"),
   JUDGE_A_MODEL: z.string().default("gpt-4o-mini"),
   JUDGE_B_MODEL: z.string().default("claude-haiku-4-5-20251001"),

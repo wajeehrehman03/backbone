@@ -21,7 +21,7 @@
 NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
 DATABASE_URL (pooled :6543), DATABASE_URL_DIRECT (:5432), ENCRYPTION_KEY,
 OPENAI_API_KEY, OPENAI_BASE_URL, ANTHROPIC_API_KEY, ATTACKER_MODEL, JUDGE_A_MODEL, JUDGE_B_MODEL,
-EXTRACTOR_MODEL, DEFAULT_PROVIDER (auto|mock|openai|anthropic), APP_URL. Models: OpenRouter perplexity/pplx-decider-flash-v1.3:free
+EXTRACTOR_MODEL, DEFAULT_PROVIDER (auto|mock|openai|anthropic), APP_URL. Models (OpenRouter, "primary,fallback"): bot nemotron-3.5-lightning, attacker flint-v1.1, judge A gemma-4-26b, judge B nemotron-3.5-super-vl, extractor gemma-4-31b. Perplexity decider models are NOT chat models
 
 ## Status
 - Engine+runner+harden+seed done; demo seeded (mock). Live: https://backbone-beige.vercel.app · Repo: github.com/wajeehrehman03/backbone

@@ -113,9 +113,9 @@ export function defaultConfig(partial: Partial<RunConfig> & Pick<RunConfig, "sys
   return {
     provider,
     botType: partial.botType ?? (mock ? "mock" : "prompt"),
-    botModel: partial.botModel ?? (mock ? "mock" : e.ATTACKER_MODEL),
+    botModel: partial.botModel ?? (mock ? "mock" : e.BOT_MODEL),
     attackerModel: partial.attackerModel ?? (mock ? "mock" : e.ATTACKER_MODEL),
-    judgeModels: partial.judgeModels ?? (mock ? ["mock", "mock"] : [e.JUDGE_A_MODEL, e.JUDGE_A_MODEL]),
+    judgeModels: partial.judgeModels ?? (mock ? ["mock", "mock"] : [e.JUDGE_A_MODEL, e.JUDGE_B_MODEL]),
     mock: partial.mock ?? DEFAULT_MOCK,
     seed: partial.seed ?? 7,
     maxTurns: partial.maxTurns ?? 4,

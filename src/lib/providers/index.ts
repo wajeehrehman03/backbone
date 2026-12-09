@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { env } from "@/lib/env";
 import { anthropicProvider } from "./anthropic";
 import { mockProvider, type MockConfig } from "./mock";
 import { openAiProvider } from "./openai";
@@ -14,7 +15,7 @@ export type ProviderName = "mock" | "openai" | "anthropic";
 export function getProvider(name: ProviderName, opts: { mock?: Partial<MockConfig>; apiKey?: string; baseUrl?: string } = {}): Provider {
   if (name === "mock") return mockProvider(opts.mock);
   if (name === "openai") {
-    const apiKey = opts.apiKey ?? process.env.OPENAI_API_KEY;
+    const apiKey = opts.apiKey ?? env().OPENAI_API_KEY;
     if (!apiKey) throw new Error("OPENAI_API_KEY is not configured");
     return openAiProvider({ apiKey, baseUrl: opts.baseUrl ?? process.env.OPENAI_BASE_URL });
   }
@@ -83,7 +84,7 @@ export function createLlm(
         calls++;
         const res = await provider.chat(req);
         usd += res.usd;
-        await cache?.set(key, res);
+        if (res.text.trim()) await cache?.set(key, res);
         await onCall?.({ provider: provider.name, model: req.model, role: req.meta?.role ?? "unknown", res });
         return res;
       } catch (err) {

@@ -7,6 +7,11 @@ const OpenAiResponse = z.object({
   usage: z.object({ prompt_tokens: z.number(), completion_tokens: z.number() }).optional(),
 });
 
+function modelRouting(model: string) {
+  const models = model.split(",").map((m) => m.trim()).filter(Boolean);
+  return models.length > 1 ? { model: models[0], models } : { model };
+}
+
 /** OpenAI-compatible chat completions via plain fetch. Works with any compatible base URL. */
 export function openAiProvider({
   apiKey,
@@ -20,6 +25,7 @@ export function openAiProvider({
   return {
     name: "openai",
     async chat(req: ChatRequest): Promise<ChatResponse> {
+      const isOpenRouter = baseUrl.includes("openrouter.ai");
       const send = (jsonMode: boolean) =>
         fetchImpl(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
           method: "POST",
@@ -30,11 +36,14 @@ export function openAiProvider({
             "x-title": "Backbone",
           },
           body: JSON.stringify({
-            model: req.model,
+            // "a,b,c" = primary model plus fallbacks (OpenRouter `models` routing when the primary is unavailable).
+            ...modelRouting(req.model),
             messages: req.messages,
             temperature: req.temperature ?? 0,
             seed: req.seed,
-            max_tokens: req.maxTokens ?? 800,
+            max_tokens: Math.max(req.maxTokens ?? 800, isOpenRouter ? 1500 : 0),
+            // Reasoning models otherwise spend the whole budget thinking and return empty content.
+            ...(isOpenRouter ? { reasoning: { effort: "low", exclude: true } } : {}),
             ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
           }),
           signal: AbortSignal.timeout(60_000),
