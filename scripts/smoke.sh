@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Smoke-tests a deployed Backbone instance. Usage: bash scripts/smoke.sh https://backbone-beige.vercel.app
+# Smoke-tests a deployed Backbone instance.
+# Usage: bash scripts/smoke.sh https://backbone-beige.vercel.app [share-token]
 set -euo pipefail
 BASE="${1:-${APP_URL:-http://localhost:3000}}"
 fail=0
@@ -14,6 +15,12 @@ check() {
 check "landing" "/" 200
 check "login" "/login" 200
 check "health" "/api/health" 200
+check "method" "/method" 200
+check "benchmark" "/benchmark" 200
+check "dashboard gated" "/dashboard" 307
+if [[ -n "${2:-}" ]]; then
+  check "shared report (seeded mock run)" "/r/$2" 200
+fi
 echo "health: $(curl -s --max-time 30 "$BASE/api/health")"
 
 exit $fail

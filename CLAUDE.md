@@ -25,7 +25,8 @@ EXTRACTOR_MODEL, DEFAULT_PROVIDER (mock|openai|anthropic), APP_URL
 
 ## Status
 - Engine+runner+harden+seed done; demo seeded (mock). Live: https://backbone-beige.vercel.app · Repo: github.com/wajeehrehman03/backbone
-- Pages being merged from builder branches; Vercel<->GitHub auto-deploy needs human email code
+- M1-M6 merged + deployed (mock demo seeded). Deploy: `vercel deploy --prod` from a clean checkout (bb-deploy worktree)
+- Not yet: Playwright smoke, OG image, real-provider run, gold set labels; Vercel<->GitHub auto-deploy needs human email code
 
 ## Human TODOs
 - Install GitHub CLI (`winget install GitHub.cli`) then `gh auth login`; choose public/private.
