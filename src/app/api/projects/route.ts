@@ -15,7 +15,7 @@ export const GET = handle(async () => {
     .from(schema.projects)
     .where(eq(schema.projects.ownerId, user.id))
     .orderBy(desc(schema.projects.createdAt));
-  return NextResponse.json({ projects: rows.map(({ shareToken: _s, ...p }) => p) });
+  return NextResponse.json({ projects: rows.map((p) => ({ ...p, shareToken: undefined })) });
 });
 
 export const POST = handle(async (req: Request) => {

@@ -18,3 +18,5 @@ export function handle<Args extends unknown[]>(fn: (...args: Args) => Promise<Re
     }
   };
 }
+
+export type Ctx<P extends Record<string, string> = { id: string }> = { params: Promise<P> };
