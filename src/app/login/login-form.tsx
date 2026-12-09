@@ -3,7 +3,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabaseBrowser } from "@/lib/supabase/client";
 
 export function LoginForm() {
   const router = useRouter();
@@ -18,18 +17,15 @@ export function LoginForm() {
     e.preventDefault();
     setBusy(true);
     setMessage(null);
-    const supabase = supabaseBrowser();
-    const { data, error } =
-      mode === "signin"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({
-            email,
-            password,
-            options: { emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-          });
+    const res = await fetch("/auth/password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ mode, email, password, next }),
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
-    if (error) return setMessage({ tone: "error", text: error.message });
-    if (mode === "signup" && !data.session) {
+    if (!res?.ok) return setMessage({ tone: "error", text: data.error ?? "Couldn't reach the server. Try again." });
+    if (mode === "signup" && data.confirm) {
       return setMessage({ tone: "info", text: "Check your inbox to confirm your email, then sign in." });
     }
     router.replace(next.startsWith("/") ? next : "/dashboard");
