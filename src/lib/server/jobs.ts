@@ -47,7 +47,7 @@ export async function runProgress(runId: string) {
   const rows = await db().execute<{ status: string; n: number }>(
     sql`SELECT status, count(*)::int AS n FROM jobs WHERE run_id = ${runId} GROUP BY status`,
   );
-  const counts = { queued: 0, running: 0, done: 0, failed: 0 } as Record<string, number>;
+  const counts: { queued: number; running: number; done: number; failed: number; [k: string]: number } = { queued: 0, running: 0, done: 0, failed: 0 };
   for (const r of rows) counts[r.status] = r.n;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return { ...counts, total, finished: total > 0 && counts.queued === 0 && counts.running === 0 };
